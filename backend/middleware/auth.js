@@ -6,7 +6,7 @@ const authenticate = (req, res, next) => {
     try {
         const token = req.header('Authorization');
 
-        const user = jwt.verify(token, 'secretkey');
+        const user = jwt.verify(token, process.env.JWT_SECRET);
 
         User.findByPk(user.userId).then(user => {
 

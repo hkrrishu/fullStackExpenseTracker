@@ -67,7 +67,7 @@ const login = async (req, res) => {
 };
 
 const generateAccessToken = (id, ispremiumuser) => {
-  return jwt.sign({ userId: id, ispremiumuser: ispremiumuser }, "secretkey");
+  return jwt.sign({ userId: id, ispremiumuser: ispremiumuser }, process.env.JWT_SECRET);
 };
 
 const { v4: uuidv4 } = require("uuid");
