@@ -41,7 +41,7 @@ async function getExpenses() {
     const token = localStorage.getItem("token");
 
     const response = await axios.get(
-      "http://localhost:3000/expense/getexpenses?page=1",
+      "/expense/getexpenses?page=1",
       {
         headers: {
           Authorization: token,
@@ -56,7 +56,7 @@ async function getExpenses() {
     // Fetch remaining pages
     for (let page = 2; page <= totalPages; page++) {
       const nextResponse = await axios.get(
-        `http://localhost:3000/expense/getexpenses?page=${page}`,
+        `/expense/getexpenses?page=${page}`,
         {
           headers: {
             Authorization: token,
@@ -219,7 +219,7 @@ downloadBtn.addEventListener("click", async () => {
     downloadBtn.textContent = "Generating Report...";
 
     const response = await axios.get(
-      "http://localhost:3000/expense/download-report",
+      "/expense/download-report",
       {
         headers: {
           Authorization: token,
@@ -270,7 +270,7 @@ const loadReportHistory = async () => {
 
   try {
     const response = await axios.get(
-      "http://localhost:3000/expense/report-history",
+      "/expense/report-history",
       {
         headers: {
           Authorization: token,
@@ -302,7 +302,7 @@ const loadReportHistory = async () => {
       downloadButton.addEventListener("click", async () => {
         try {
           const downloadResponse = await axios.get(
-            `http://localhost:3000/expense/report-download/${report.id}`,
+            `/expense/report-download/${report.id}`,
             {
               headers: {
                 Authorization: token,

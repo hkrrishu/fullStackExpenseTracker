@@ -40,7 +40,7 @@ expenseForm.addEventListener("submit", (event) => {
   };
 
   axios
-    .post("http://localhost:3000/expense/addexpense", expenseDetails, {
+    .post("/expense/addexpense", expenseDetails, {
       headers: {
         Authorization: localStorage.getItem("token"),
       },
@@ -59,7 +59,7 @@ expenseForm.addEventListener("submit", (event) => {
 function getExpenses(page = 1) {
   axios
     .get(
-      `http://localhost:3000/expense/getexpenses?page=${page}&limit=${itemsPerPage}`,
+      `/expense/getexpenses?page=${page}&limit=${itemsPerPage}`,
       {
         headers: {
           Authorization: localStorage.getItem("token"),
@@ -88,7 +88,7 @@ function getExpenses(page = 1) {
         deleteBtn.addEventListener("click", () => {
           axios
             .delete(
-              `http://localhost:3000/expense/deleteexpense/${expense.id}`,
+              `/expense/deleteexpense/${expense.id}`,
               {
                 headers: {
                   Authorization: localStorage.getItem("token"),
@@ -160,7 +160,7 @@ buyPremiumBtn.addEventListener("click", async () => {
   try {
     // Step 1: Create order in our backend
     const response = await axios.post(
-      "http://localhost:3000/purchase/buy-premium",
+      "/purchase/buy-premium",
       {},
       {
         headers: {
@@ -182,7 +182,7 @@ buyPremiumBtn.addEventListener("click", async () => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
 
     const verifyResponse = await axios.post(
-      "http://localhost:3000/purchase/update-transaction-status",
+      "/purchase/update-transaction-status",
       {
         orderId: orderId,
       },
@@ -234,7 +234,7 @@ if (token) {
 showLeaderboardBtn.addEventListener("click", async () => {
   try {
     const response = await axios.get(
-      "http://localhost:3000/premium/showLeaderBoard",
+      "/premium/showLeaderBoard",
       {
         headers: {
           Authorization: localStorage.getItem("token"),

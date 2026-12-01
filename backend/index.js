@@ -9,6 +9,7 @@ const purchaseRoutes = require("./routes/purchaseRoute");
 const premiumRoutes = require("./routes/premiumRoute");
 const ForgotPasswordRequest = require("./models/forgotPasswordRequest");
 const DownloadedFile = require("./models/downloadedFile");
+const path = require("path");
 
 const app = express();
 
@@ -17,6 +18,7 @@ const userRoutes = require("./routes/userRoute");
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "../frontend")));
 
 app.use("/user", userRoutes);
 app.use("/expense", expenseRoutes);

@@ -8,7 +8,7 @@ async function login(e) {
 
   try {
     const response = await axios.post(
-      "http://localhost:3000/user/login",
+      "/user/login",
       loginDetails,
     );
 
@@ -31,7 +31,7 @@ async function forgotPassword(e) {
 
   try {
     const response = await axios.post(
-      "http://localhost:3000/user/password/forgotpassword",
+      "/user/password/forgotpassword",
       { email: email },
     );
 
