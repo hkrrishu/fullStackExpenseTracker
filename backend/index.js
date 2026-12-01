@@ -8,6 +8,7 @@ const Order = require("./models/orderTable");
 const purchaseRoutes = require("./routes/purchaseRoute");
 const premiumRoutes = require("./routes/premiumRoute");
 const ForgotPasswordRequest = require("./models/forgotPasswordRequest");
+const DownloadedFile = require("./models/downloadedFile");
 
 const app = express();
 
@@ -24,10 +25,15 @@ app.use("/premium", premiumRoutes);
 
 User.hasMany(Expense);
 Expense.belongsTo(User);
+
 User.hasMany(Order);
 Order.belongsTo(User);
+
 User.hasMany(ForgotPasswordRequest);
 ForgotPasswordRequest.belongsTo(User);
+
+User.hasMany(DownloadedFile);
+DownloadedFile.belongsTo(User);
 
 sequelize
   .sync({ alter: true })

@@ -36,12 +36,10 @@ if (!isPremiumUser()) {
 }
 
 // Get expenses from backend
-
 async function getExpenses() {
   try {
     const token = localStorage.getItem("token");
 
-    // First request: get page 1
     const response = await axios.get(
       "http://localhost:3000/expense/getexpenses?page=1",
       {
@@ -109,13 +107,13 @@ function filterExpenses(expenses) {
 // Display report
 function showReport() {
   const filteredExpenses = filterExpenses(allExpenses);
+
   console.log("All expenses:", allExpenses.length);
   console.log("Filtered expenses:", filteredExpenses.length);
 
   // Calculate total pages
   const totalPages = Math.max(1, Math.ceil(filteredExpenses.length / limit));
 
-  // If current page exceeds total pages, go to last page
   if (currentPage > totalPages) {
     currentPage = totalPages;
   }
@@ -125,7 +123,7 @@ function showReport() {
   let expenseTotal = 0;
   let incomeTotal = 0;
 
-  // Calculate total from ALL filtered expenses
+  // Calculate total from all filtered expenses
   filteredExpenses.forEach((expense) => {
     expenseTotal += Number(expense.expenseamount);
   });
@@ -196,7 +194,6 @@ filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
     currentPeriod = button.dataset.period;
 
-    // Reset pagination when filter changes
     currentPage = 1;
 
     filterButtons.forEach((btn) => {
@@ -209,35 +206,125 @@ filterButtons.forEach((button) => {
   });
 });
 
-// Download report as CSV
-downloadBtn.addEventListener("click", () => {
+// Download report from AWS S3
+downloadBtn.addEventListener("click", async () => {
   if (!isPremiumUser()) {
     return;
   }
 
-  // Download ALL filtered expenses, not just current page
-  const filteredExpenses = filterExpenses(allExpenses);
+  const token = localStorage.getItem("token");
 
-  let csv = "Date,Description,Category,Income,Expense\n";
+  try {
+    downloadBtn.disabled = true;
+    downloadBtn.textContent = "Generating Report...";
 
-  filteredExpenses.forEach((expense) => {
-    csv += `${new Date(expense.createdAt).toLocaleDateString()},${expense.description},${expense.category},0,${expense.expenseamount}\n`;
-  });
+    const response = await axios.get(
+      "http://localhost:3000/expense/download-report",
+      {
+        headers: {
+          Authorization: token,
+        },
+      },
+    );
 
-  const blob = new Blob([csv], {
-    type: "text/csv",
-  });
+    // Create download link
+    const link = document.createElement("a");
 
-  const url = URL.createObjectURL(blob);
+    link.href = response.data.fileUrl;
+    link.textContent = "Download Your Report";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
 
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "expense-report.csv";
+    // Display download link
+    let message = document.getElementById("downloadMessage");
 
-  link.click();
+    if (!message) {
+      message = document.createElement("p");
+      message.id = "downloadMessage";
+      downloadBtn.after(message);
+    }
 
-  URL.revokeObjectURL(url);
+    message.replaceChildren(link);
+  } catch (err) {
+    console.log(err);
+
+    alert(err.response?.data?.message || "Unable to generate report");
+  } finally {
+    downloadBtn.disabled = !isPremiumUser();
+
+    downloadBtn.textContent = isPremiumUser()
+      ? "⬇ Download Report"
+      : "🔒 Premium Users Only";
+  }
 });
 
 // Load report
 getExpenses();
+
+// Fetch and display previous reports
+const loadReportHistory = async () => {
+  const token = localStorage.getItem("token");
+  const reportHistory = document.getElementById("reportHistory");
+
+  if (!reportHistory) return;
+
+  try {
+    const response = await axios.get(
+      "http://localhost:3000/expense/report-history",
+      {
+        headers: {
+          Authorization: token,
+        },
+      },
+    );
+
+    reportHistory.replaceChildren();
+
+    const reports = response.data.reports;
+
+    if (reports.length === 0) {
+      reportHistory.textContent = "No previous reports found.";
+      return;
+    }
+
+    reports.forEach((report) => {
+      const reportDiv = document.createElement("div");
+
+      const fileName = document.createElement("p");
+      fileName.textContent = report.fileName;
+
+      const date = document.createElement("p");
+      date.textContent = new Date(report.createdAt).toLocaleString();
+
+      const downloadButton = document.createElement("button");
+      downloadButton.textContent = "Download";
+
+      downloadButton.addEventListener("click", async () => {
+        try {
+          const downloadResponse = await axios.get(
+            `http://localhost:3000/expense/report-download/${report.id}`,
+            {
+              headers: {
+                Authorization: token,
+              },
+            },
+          );
+
+          window.open(downloadResponse.data.fileUrl, "_blank");
+        } catch (err) {
+          console.log(err);
+          alert("Unable to download this report");
+        }
+      });
+
+      reportDiv.append(fileName, date, downloadButton);
+      reportHistory.appendChild(reportDiv);
+    });
+  } catch (err) {
+    console.log(err);
+    reportHistory.textContent = "Unable to load report history.";
+  }
+};
+
+// Load history when page opens
+loadReportHistory();
