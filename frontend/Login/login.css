@@ -1,0 +1,124 @@
+
+@import url("../styles.css");
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 14px;
+}
+
+body > form:first-of-type {
+    width: min(100%, 460px);
+
+    display: grid;
+    gap: 14px;
+
+    padding: clamp(26px, 6vw, 44px);
+
+    border: 1px solid var(--line);
+    border-radius: 30px;
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,0.095),
+        rgba(255,255,255,0.035)
+    );
+
+    box-shadow: var(--shadow);
+
+    backdrop-filter: blur(22px);
+}
+
+body > form:first-of-type::before {
+    content: "AQUA • EXPENSE TRACKER";
+
+    display: block;
+    margin-bottom: 8px;
+
+    color: var(--aqua);
+
+    font: 800 0.75rem Manrope, sans-serif;
+    letter-spacing: 0.14em;
+}
+
+body > form:first-of-type::after {
+    content: "Welcome back";
+
+    display: block;
+    grid-row: 2;
+
+    color: var(--text);
+
+    font: 800 clamp(1.8rem, 6vw, 2.35rem) Manrope, sans-serif;
+    letter-spacing: -0.04em;
+}
+
+body > form:first-of-type label {
+    margin: 0 0 -8px;
+}
+
+body > form:first-of-type button {
+    margin-top: 7px;
+    min-height: 49px;
+}
+
+body > button[onclick="showForgotPassword()"] {
+    width: min(100%, 460px);
+    margin-top: 12px;
+
+    color: var(--aqua);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    text-align: right;
+}
+
+body > button[onclick="showForgotPassword()"]:hover {
+    transform: none;
+    text-decoration: underline;
+}
+
+#forgotPasswordForm {
+    width: min(100%, 460px);
+
+    display: grid;
+    gap: 12px;
+
+    margin-top: 12px;
+    padding: 18px;
+
+    border: 1px solid var(--line);
+    border-radius: 17px;
+
+    background: rgba(255,255,255,0.045);
+}
+
+#forgotPasswordForm[style*="display: none"] {
+    display: none !important;
+}
+
+body > a {
+    display: block;
+    width: min(100%, 460px);
+    margin-top: 18px;
+
+    text-align: center;
+    color: var(--muted);
+}
+
+body > a:hover {
+    color: var(--aqua);
+}
+
+@media (max-width: 420px) {
+    body {
+        padding: 12px;
+    }
+
+    body > form:first-of-type {
+        padding: 25px 21px;
+        border-radius: 23px;
+    }
+}

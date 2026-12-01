@@ -262,3 +262,9 @@ const reportBtn = document.getElementById("reportBtn");
 reportBtn.addEventListener("click", () => {
   window.location.href = "../Report/report.html";
 });
+function logout() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('isPremiumUser');
+    localStorage.removeItem('name');
+    window.location.href = '../Login/login.html';
+}
