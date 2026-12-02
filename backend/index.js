@@ -37,11 +37,12 @@ ForgotPasswordRequest.belongsTo(User);
 User.hasMany(DownloadedFile);
 DownloadedFile.belongsTo(User);
 
+const PORT = process.env.PORT || 3000;
 sequelize
   .sync({ alter: true })
   .then(() => {
-    app.listen(process.env.PORT || 3000, () => {
-      console.log("Server is running on port 3000");
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
     });
   })
   .catch((err) => console.log(err));
