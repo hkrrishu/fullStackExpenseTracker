@@ -4,20 +4,20 @@
 :root {
     color-scheme: dark;
 
-    --bg: #07111f;
-    --surface: rgba(17, 37, 57, 0.76);
-    --line: rgba(190, 225, 245, 0.14);
+    --bg: #0b192b;
+    --surface: rgba(31, 55, 75, 0.72);
+    --line: rgba(180, 220, 245, 0.13);
 
     --text: #f2f8fc;
     --muted: #9db2c5;
 
-    --aqua: #65e5dc;
-    --cyan: #69caff;
+    --aqua: #60e5d5;
+    --cyan: #36b9f5;
     --success: #75dfb0;
     --danger: #ff8290;
 
     --radius: 22px;
-    --shadow: 0 22px 65px rgba(0, 0, 0, 0.28);
+    --shadow: 0 22px 65px rgba(0, 0, 0, 0.25);
 }
 
 * {
@@ -36,25 +36,11 @@ body {
     font-family: 'DM Sans', sans-serif;
 
     background:
-        radial-gradient(ellipse at 12% 8%, rgba(37, 171, 190, 0.2), transparent 34%),
-        radial-gradient(ellipse at 88% 18%, rgba(63, 124, 214, 0.19), transparent 31%),
-        linear-gradient(145deg, #050d18, #09192a 55%, #07111f);
+        radial-gradient(ellipse at 10% 10%, rgba(37, 171, 190, 0.17), transparent 38%),
+        radial-gradient(ellipse at 90% 20%, rgba(63, 124, 214, 0.17), transparent 35%),
+        linear-gradient(120deg, #0b2030, #101d36);
 
     background-attachment: fixed;
-}
-
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.18;
-
-    background-image:
-        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
-
-    background-size: 44px 44px;
 }
 
 button,
@@ -66,24 +52,27 @@ select {
 button {
     border: 1px solid transparent;
     border-radius: 13px;
-    padding: 11px 18px;
+    padding: 12px 20px;
 
     color: #06202a;
-    background: linear-gradient(135deg, var(--aqua), var(--cyan));
+    background: linear-gradient(110deg, var(--aqua), var(--cyan));
 
     font-weight: 700;
     cursor: pointer;
 
-    box-shadow:
-        0 8px 24px rgba(75, 211, 213, 0.15),
-        inset 0 1px 0 rgba(255,255,255,0.45);
+    box-shadow: 0 8px 24px rgba(75, 211, 213, 0.15);
 
-    transition: 0.2s ease;
+    transition: all 0.25s ease;
 }
 
 button:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(75, 211, 213, 0.24);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(75, 211, 213, 0.28);
+    filter: brightness(1.08);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(-1px);
 }
 
 button:disabled {
@@ -104,6 +93,8 @@ select {
     border: 1px solid var(--line);
     border-radius: 12px;
     outline: none;
+
+    transition: all 0.2s ease;
 }
 
 input::placeholder {
@@ -112,7 +103,7 @@ input::placeholder {
 
 input:focus,
 select:focus {
-    border-color: rgba(101, 229, 220, 0.72);
+    border-color: var(--aqua);
     box-shadow: 0 0 0 4px rgba(101, 229, 220, 0.1);
 }
 
@@ -147,11 +138,14 @@ h2 {
 a {
     color: var(--aqua);
     text-decoration: none;
+    transition: color 0.2s ease;
 }
 
 a:hover {
     color: #a3fff5;
 }
+
+/* Common glass card design */
 
 .container,
 .glass,
@@ -168,6 +162,38 @@ a:hover {
 
     backdrop-filter: blur(22px) saturate(145%);
     -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+
+/* Common hover animation */
+
+.container,
+.glass,
+.auth-card,
+.summary-box,
+#leaderboardSection,
+#expenseForm,
+#expenseList li,
+#reportHistory > div {
+    transition:
+        transform 0.3s ease,
+        border-color 0.3s ease,
+        box-shadow 0.3s ease,
+        background 0.3s ease;
+}
+
+.container:hover,
+.glass:hover,
+.auth-card:hover,
+.summary-box:hover,
+#leaderboardSection:hover,
+#expenseForm:hover,
+#expenseList li:hover,
+#reportHistory > div:hover {
+    transform: translateY(-5px);
+    border-color: rgba(75, 190, 240, 0.55);
+    box-shadow:
+        0 20px 45px rgba(0, 0, 0, 0.25),
+        0 0 22px rgba(54, 185, 245, 0.09);
 }
 
 .container {
@@ -197,10 +223,23 @@ a:hover {
     button {
         min-height: 44px;
     }
+
+    .container:hover,
+    .glass:hover,
+    .auth-card:hover,
+    .summary-box:hover,
+    #leaderboardSection:hover,
+    #expenseForm:hover,
+    #expenseList li:hover,
+    #reportHistory > div:hover {
+        transform: translateY(-2px);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * {
+    *,
+    *::before,
+    *::after {
         scroll-behavior: auto !important;
         transition-duration: 0.01ms !important;
     }
