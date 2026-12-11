@@ -1,0 +1,330 @@
+.auth-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(300px, .92fr) 1.08fr
+}
+
+.auth-art {
+    position: relative;
+    min-height: 100vh;
+    padding: 34px 7vw;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow: hidden
+}
+
+.auth-art:after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 44px 44px;
+    opacity: .14;
+    mask-image: linear-gradient(135deg, #000, transparent 70%);
+    pointer-events: none
+}
+
+.auth-art>.brand,
+.art-content,
+.art-foot {
+    position: relative;
+    z-index: 1
+}
+
+.art-content {
+    margin-top: clamp(80px, 16vh, 170px);
+    max-width: 490px
+}
+
+.art-content h1 {
+    font-size: clamp(37px, 4.2vw, 57px);
+    line-height: 1.08;
+    margin: 15px 0
+}
+
+.art-content h1 span {
+    color: var(--accent)
+}
+
+.art-content p {
+    max-width: 395px;
+    color: var(--muted);
+    line-height: 1.8
+}
+
+.art-foot {
+    position: absolute;
+    bottom: 27px;
+    left: 7vw;
+    color: var(--muted);
+    font-size: 11px
+}
+
+.orbit {
+    position: relative;
+    width: 250px;
+    height: 250px;
+    margin: 45px 0 0 35px
+}
+
+.orbit-ring {
+    position: absolute;
+    border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+    border-radius: 50%;
+    inset: 0;
+    animation: rotate 24s linear infinite
+}
+
+.ring-two {
+    inset: 28px;
+    animation-duration: 18s;
+    animation-direction: reverse
+}
+
+.orbit-core {
+    position: absolute;
+    inset: 75px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font: 700 39px 'Space Grotesk';
+    box-shadow: 0 0 70px color-mix(in srgb, var(--accent) 20%, transparent)
+}
+
+.orbit-dot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 33px;
+    height: 33px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-style: normal;
+    font-weight: 700
+}
+
+.dot-one {
+    left: 29px;
+    top: 26px
+}
+
+.dot-two {
+    right: 8px;
+    top: 102px
+}
+
+.dot-three {
+    left: 70px;
+    bottom: 8px
+}
+
+@keyframes rotate {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+.auth-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 24px;
+    position: relative
+}
+
+.auth-top {
+    position: absolute;
+    right: 30px;
+    top: 24px
+}
+
+.auth-card {
+    width: min(100%, 410px);
+    padding: 20px 0
+}
+
+.auth-card h2 {
+    font-size: 27px;
+    margin: 8px 0 5px
+}
+
+.auth-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 24px
+}
+
+.auth-card form {
+    display: grid;
+    gap: 17px
+}
+
+.field label {
+    color: var(--text)
+}
+
+.field input {
+    width: 100%;
+    height: 45px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0 12px;
+    outline: none
+}
+
+.field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent)
+}
+
+.field input::placeholder {
+    color: var(--muted);
+    opacity: .7
+}
+
+.label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+}
+
+.label-row label {
+    margin-bottom: 7px
+}
+
+.text-btn,
+.forgot-link {
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font-size: 12px;
+    padding: 0
+}
+
+.submit-btn {
+    width: 100%;
+    margin-top: 1px
+}
+
+.auth-error,
+.auth-success {
+    min-height: 0;
+    font-size: 12px;
+    color: var(--danger)
+}
+
+.auth-success {
+    color: var(--success)
+}
+
+.forgot-link {
+    display: block;
+    margin: 18px 0 0 auto
+}
+
+.forgot-form {
+    margin-top: 15px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface)
+}
+
+.forgot-form[hidden] {
+    display: none
+}
+
+.forgot-form .btn {
+    width: 100%;
+    margin-top: 10px
+}
+
+.auth-bottom {
+    text-align: center;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    margin-top: 24px;
+    color: var(--muted);
+    font-size: 13px
+}
+
+.auth-bottom a,
+.auth-legal a {
+    color: var(--accent);
+    font-weight: 600
+}
+
+.auth-legal {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 22px
+}
+
+.auth-legal span {
+    margin: 0 6px
+}
+
+.spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: -2px
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+@media(max-width:800px) {
+    .auth-shell {
+        grid-template-columns: 1fr
+    }
+
+    .auth-art {
+        display: none
+    }
+
+    .auth-main {
+        min-height: 100vh
+    }
+
+    .auth-card {
+        padding: 20px 0
+    }
+}
+
+@media(max-width:450px) {
+    .auth-main {
+        padding: 24px 21px
+    }
+
+    .auth-top {
+        right: 20px;
+        top: 18px
+    }
+
+    .auth-card h2 {
+        font-size: 24px
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .orbit-ring,
+    .spinner {
+        animation: none
+    }
+}

@@ -1,363 +1,670 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>ExpenseFlow - Smart Expense Tracker</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#101114">
+    <title>ExpenseFlow — Clarity for every rupee</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-        }
-
         body {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #071522, #102b40, #10172e);
-            color: #f1f5f9;
-            overflow-x: hidden;
+            background: var(--bg)
         }
 
-        nav {
+        .landing {
             max-width: 1200px;
             margin: auto;
-            padding: 25px 30px;
+            padding: 0 28px
+        }
+
+        .landing-nav {
+            position: sticky;
+            z-index: 30;
+            top: 12px;
+            margin: 12px auto 0;
+            padding: 11px 14px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: color-mix(in srgb, var(--surface) 92%, transparent);
+            backdrop-filter: blur(14px)
         }
 
-        .logo {
-            font-size: 23px;
-            font-weight: 800;
-            color: #67e8f9;
-        }
-
-        .nav-buttons {
+        .nav-links,
+        .nav-actions {
             display: flex;
-            gap: 12px;
+            align-items: center;
+            gap: 20px
         }
 
-        a {
-            text-decoration: none;
+        .nav-links a {
+            font-size: 13px;
+            color: var(--muted)
         }
 
-        .btn {
-            padding: 11px 22px;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 600;
-            transition: 0.3s;
-            display: inline-block;
+        .nav-links a:hover {
+            color: var(--text)
         }
 
-        .login-btn {
-            color: white;
-            border: 1px solid #475569;
+        .nav-actions {
+            gap: 9px
         }
 
-        .signup-btn {
-            background: linear-gradient(90deg, #5eead4, #38bdf8);
-            color: #082032;
+        .landing-menu {
+            display: none
         }
 
-        .btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.2);
+        .mobile-nav-toggle {
+            display: none
+        }
+
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity .55s ease, transform .55s ease
+        }
+
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: none
         }
 
         .hero {
-            max-width: 1100px;
-            margin: 100px auto 80px;
-            padding: 20px;
-            text-align: center;
+            position: relative;
+            min-height: 610px;
+            padding: 100px 0 76px;
+            display: grid;
+            grid-template-columns: 1fr .9fr;
+            align-items: center;
+            gap: 55px;
+            overflow: hidden
         }
 
-        .tag {
-            display: inline-block;
-            padding: 9px 17px;
-            border: 1px solid rgba(103, 232, 249, 0.3);
-            background: rgba(103, 232, 249, 0.08);
-            color: #67e8f9;
-            border-radius: 30px;
-            font-size: 13px;
-            margin-bottom: 25px;
+        .hero:before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 46px 46px;
+            opacity: .23;
+            mask-image: linear-gradient(to bottom, #000, transparent 88%)
+        }
+
+        .hero-copy {
+            max-width: 590px
         }
 
         .hero h1 {
-            font-size: clamp(38px, 6vw, 68px);
-            line-height: 1.15;
-            font-weight: 800;
-            margin-bottom: 25px;
+            font-size: clamp(42px, 5.4vw, 68px);
+            line-height: 1.05;
+            margin: 18px 0 20px;
+            letter-spacing: -.065em
         }
 
         .hero h1 span {
-            background: linear-gradient(90deg, #5eead4, #38bdf8);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
+            color: var(--accent)
         }
 
-        .hero p {
-            max-width: 650px;
-            margin: auto;
-            color: #a8b8c9;
-            font-size: 17px;
+        .hero-copy>p {
+            max-width: 490px;
+            color: var(--muted);
             line-height: 1.8;
+            font-size: 16px
         }
 
-        .hero-buttons {
-            margin-top: 35px;
+        .hero-actions {
             display: flex;
-            justify-content: center;
-            gap: 15px;
-            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 27px
         }
 
-        .primary-btn {
-            padding: 15px 28px;
-            border-radius: 12px;
-            background: linear-gradient(90deg, #5eead4, #38bdf8);
-            color: #082032;
-            font-weight: 700;
+        .preview {
+            position: relative;
+            padding: 17px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow: 0 30px 100px #0006;
+            transform: perspective(1200px) rotateY(-5deg) rotateX(2deg)
         }
 
-        .secondary-btn {
-            padding: 15px 28px;
-            border: 1px solid #475569;
-            border-radius: 12px;
-            color: white;
-            font-weight: 600;
+        .preview-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding: 0 2px 15px;
+            font-size: 12px;
+            color: var(--muted)
         }
 
-        .features {
-            max-width: 1100px;
-            margin: 0 auto 100px;
-            padding: 20px;
+        .preview-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 11px;
+            padding-top: 13px
         }
 
-        .features h2 {
-            text-align: center;
-            font-size: 30px;
-            margin-bottom: 40px;
+        .preview-stat {
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card)
+        }
+
+        .preview-stat small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px
+        }
+
+        .preview-stat strong {
+            display: block;
+            font: 600 20px 'Space Grotesk';
+            margin-top: 7px
+        }
+
+        .preview-chart {
+            grid-column: 1/-1;
+            padding: 12px 14px 3px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card)
+        }
+
+        .preview-chart h3 {
+            font-size: 12px;
+            margin: 0;
+            color: var(--muted);
+            font-weight: 500
+        }
+
+        .preview-chart svg {
+            width: 100%;
+            height: 134px
+        }
+
+        .preview-transactions {
+            grid-column: 1/-1;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card)
+        }
+
+        .preview-tx {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 11px
+        }
+
+        .preview-tx:last-child {
+            border: 0
+        }
+
+        .preview-tx small {
+            color: var(--muted)
+        }
+
+        .section {
+            padding: 76px 0
+        }
+
+        .section-head {
+            max-width: 620px;
+            margin: 0 auto 28px;
+            text-align: center
+        }
+
+        .section-head h2 {
+            font-size: clamp(28px, 4vw, 40px);
+            margin: 8px 0
+        }
+
+        .section-head p {
+            color: var(--muted)
         }
 
         .feature-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 22px;
+            gap: 14px
         }
 
-        .feature-card {
-            padding: 30px;
-            border: 1px solid rgba(148, 163, 184, 0.2);
-            background: rgba(255, 255, 255, 0.045);
-            backdrop-filter: blur(15px);
-            border-radius: 18px;
-            transition: 0.3s;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-6px);
-            border-color: #38bdf8;
-            background: rgba(255, 255, 255, 0.08);
+        .feature {
+            padding: 24px;
+            min-height: 175px
         }
 
         .feature-icon {
-            font-size: 32px;
-            margin-bottom: 18px;
+            color: var(--accent);
+            font-size: 19px
         }
 
-        .feature-card h3 {
-            font-size: 19px;
-            margin-bottom: 12px;
+        .feature h3 {
+            font-size: 17px;
+            margin: 20px 0 7px
         }
 
-        .feature-card p {
-            color: #9caec0;
-            font-size: 14px;
-            line-height: 1.7;
-        }
-
-        .bottom-cta {
-            max-width: 1000px;
-            margin: 0 auto 80px;
-            padding: 55px 25px;
-            text-align: center;
-            border: 1px solid rgba(103, 232, 249, 0.2);
-            background: rgba(103, 232, 249, 0.06);
-            border-radius: 22px;
-        }
-
-        .bottom-cta h2 {
-            font-size: 30px;
-            margin-bottom: 15px;
-        }
-
-        .bottom-cta p {
-            color: #a8b8c9;
-            margin-bottom: 25px;
-        }
-
-        footer {
-            padding: 25px;
-            text-align: center;
-            color: #718096;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        .feature p {
+            color: var(--muted);
             font-size: 13px;
+            line-height: 1.7;
+            margin: 0
         }
 
-        @media (max-width: 768px) {
-            nav {
-                padding: 20px;
+        .feature.wide {
+            grid-column: span 2
+        }
+
+        .premium {
+            padding: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+            border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+            background: linear-gradient(110deg, color-mix(in srgb, var(--accent) 9%, var(--card)), var(--card) 72%)
+        }
+
+        .premium h2 {
+            margin: 9px 0;
+            font-size: 27px
+        }
+
+        .premium p {
+            margin: 0;
+            color: var(--muted);
+            max-width: 570px
+        }
+
+        .price {
+            font: 600 27px 'Space Grotesk';
+            white-space: nowrap
+        }
+
+        .price small {
+            font: 400 12px Inter;
+            color: var(--muted)
+        }
+
+        .cta {
+            text-align: center;
+            padding: 60px 24px;
+            border: 1px solid var(--border);
+            background: var(--surface)
+        }
+
+        .cta h2 {
+            font-size: 34px;
+            margin: 0 0 10px
+        }
+
+        .cta p {
+            color: var(--muted);
+            margin: 0 0 22px
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px 0 30px;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .footer a {
+            margin-left: 17px
+        }
+
+        .reveal {
+            animation: rise .7s both
+        }
+
+        .reveal:nth-child(2) {
+            animation-delay: .12s
+        }
+
+        @keyframes rise {
+            from {
+                opacity: 0;
+                transform: translateY(14px)
             }
 
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @media(max-width:850px) {
             .hero {
-                margin: 65px auto;
+                grid-template-columns: 1fr;
+                gap: 34px;
+                padding: 75px 0 45px
+            }
+
+            .hero-copy {
+                max-width: 700px
+            }
+
+            .preview {
+                max-width: 620px;
+                width: 100%;
+                margin: auto;
+                transform: none
+            }
+
+            .hero h1 {
+                max-width: 650px
             }
 
             .feature-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, 1fr)
             }
 
-            .features h2 {
-                font-size: 25px;
-            }
-
-            .bottom-cta {
-                margin: 0 15px 60px;
+            .feature.wide {
+                grid-column: span 2
             }
         }
 
-        @media (max-width: 450px) {
-            .logo {
-                font-size: 18px;
+        @media(max-width:600px) {
+            .landing {
+                padding: 0 17px
             }
 
-            .nav-buttons {
-                gap: 7px;
+            .landing-nav {
+                top: 7px;
+                margin-top: 7px;
+                flex-wrap: wrap
             }
 
-            .btn {
-                padding: 9px 13px;
-                font-size: 12px;
+            .mobile-nav-toggle {
+                display: grid
             }
 
-            .hero p {
-                font-size: 15px;
+            .landing-menu {
+                display: none;
+                order: 3;
+                width: 100%;
+                padding: 7px 2px
+            }
+
+            .landing-nav.menu-open .landing-menu {
+                display: grid
+            }
+
+            .landing-menu a {
+                padding: 6px 4px;
+                color: var(--muted);
+                font-size: 13px
+            }
+
+            .nav-links {
+                display: none
+            }
+
+            .nav-actions .btn-quiet {
+                display: none
+            }
+
+            .hero {
+                padding: 65px 0 35px;
+                min-height: 0
+            }
+
+            .hero h1 {
+                font-size: 43px
+            }
+
+            .hero-copy>p {
+                font-size: 14px
+            }
+
+            .hero-actions .btn {
+                flex: 1;
+                padding: 0 11px
+            }
+
+            .preview {
+                padding: 11px
+            }
+
+            .preview-stat {
+                padding: 10px
+            }
+
+            .preview-stat strong {
+                font-size: 17px
+            }
+
+            .preview-chart svg {
+                height: 110px
+            }
+
+            .section {
+                padding: 53px 0
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr
+            }
+
+            .feature.wide {
+                grid-column: auto
+            }
+
+            .feature {
+                min-height: 0;
+                padding: 20px
+            }
+
+            .feature h3 {
+                margin: 12px 0 6px
+            }
+
+            .premium {
+                padding: 23px;
+                flex-direction: column;
+                align-items: flex-start
+            }
+
+            .price {
+                font-size: 24px
+            }
+
+            .cta {
+                padding: 44px 19px
+            }
+
+            .cta h2 {
+                font-size: 27px
+            }
+
+            .footer {
+                align-items: flex-start;
+                gap: 14px;
+                flex-direction: column
+            }
+
+            .footer a {
+                margin: 0 13px 0 0
             }
         }
+
+        @media(prefers-reduced-motion:reduce) {
+            .reveal {
+                animation: none
+            }
+        }
+
     </style>
 </head>
 
 <body>
-
-    <nav>
-        <div class="logo">💰 ExpenseFlow</div>
-
-        <div class="nav-buttons">
-            <a href="/Login/login.html" class="btn login-btn">
-                Login
-            </a>
-
-            <a href="/Signup/signup.html" class="btn signup-btn">
-                Sign Up
-            </a>
-        </div>
-    </nav>
-
-    <section class="hero">
-
-        <div class="tag">
-            ✨ Take control of your finances
-        </div>
-
-        <h1>
-            Manage Your Money.
-            <br>
-            <span>Own Your Future.</span>
-        </h1>
-
-        <p>
-            Track your daily expenses, understand your spending habits,
-            and keep your finances organized with a simple and powerful
-            expense tracking platform.
-        </p>
-
-        <div class="hero-buttons">
-            <a href="/Signup/signup.html" class="primary-btn">
-                Get Started →
-            </a>
-
-            <a href="/Login/login.html" class="secondary-btn">
-                Already a Member?
-            </a>
-        </div>
-
-    </section>
-
-    <section class="features">
-
-        <h2>Everything You Need to Manage Your Expenses</h2>
-
-        <div class="feature-grid">
-
-            <div class="feature-card">
-                <div class="feature-icon">💸</div>
-                <h3>Expense Tracking</h3>
-                <p>
-                    Add, view and manage your daily expenses
-                    from one convenient dashboard.
+    <main class="landing">
+        <nav class="landing-nav"><a class="brand" href="/"><span
+                    class="brand-mark">E</span>ExpenseFlow</a>
+            <div class="nav-links"><a href="#features">Platform</a><a href="#premium">Premium</a><a
+                    href="#about">About</a></div>
+            <div class="nav-actions"><button class="icon-btn" data-theme-toggle
+                    aria-label="Toggle color theme"></button><button
+                    class="icon-btn mobile-nav-toggle" id="mobileMenuButton"
+                    aria-label="Toggle mobile navigation" aria-expanded="false">☰</button><a
+                    class="btn btn-quiet" href="/Login/login.html">Log in</a><a
+                    class="btn btn-primary" href="/Signup/signup.html">Get started</a></div>
+            <div class="landing-menu" id="landingMenu"><a href="#features">Platform</a><a
+                    href="#premium">Premium</a><a href="#about">About</a><a
+                    href="/Login/login.html">Log in</a></div>
+        </nav>
+        <section class="hero">
+            <div class="hero-copy reveal">
+                <div class="eyebrow">A calmer way to manage money</div>
+                <h1>Know where it goes.<br><span>Choose what’s next.</span></h1>
+                <p>ExpenseFlow brings your everyday spending into focus. Keep a clear record,
+                    understand your habits, and make each financial decision with more confidence.
                 </p>
+                <div class="hero-actions"><a class="btn btn-primary"
+                        href="/Signup/signup.html">Create your account <span
+                            aria-hidden="true">↗</span></a><a class="btn" href="/Login/login.html">I
+                        already have an account</a></div>
             </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">📊</div>
-                <h3>Expense Reports</h3>
-                <p>
-                    Review your spending patterns with daily,
-                    weekly and monthly expense reports.
-                </p>
+            <div class="preview reveal" aria-label="Illustrative product preview with demo data">
+                <div class="preview-top"><span>ExpenseFlow / Overview</span><span>PREVIEW
+                        DATA</span></div>
+                <div class="preview-body">
+                    <div class="preview-stat"><small>Recent activity</small><strong>Track every
+                            rupee</strong></div>
+                    <div class="preview-stat"><small>Spending patterns</small><strong>See the full
+                            picture</strong></div>
+                    <div class="preview-chart">
+                        <h3>Illustrative spending trend</h3><svg viewBox="0 0 460 150" role="img"
+                            aria-label="Illustrative line chart">
+                            <g stroke="var(--border)" stroke-dasharray="3 5">
+                                <path d="M0 25H460M0 65H460M0 105H460" />
+                            </g>
+                            <path
+                                d="M5 117 C45 112 52 74 96 88 S148 103 181 58 S231 74 268 45 S320 60 352 30 S408 49 455 17"
+                                fill="none" stroke="var(--accent)" stroke-width="3"
+                                stroke-linecap="round" />
+                            <path
+                                d="M5 117 C45 112 52 74 96 88 S148 103 181 58 S231 74 268 45 S320 60 352 30 S408 49 455 17V145H5Z"
+                                fill="var(--accent)" opacity=".08" />
+                        </svg>
+                    </div>
+                    <div class="preview-transactions">
+                        <div class="preview-tx"><span>Everyday essentials <small>•
+                                    Today</small></span><b>₹—</b></div>
+                        <div class="preview-tx"><span>Monthly subscription <small>•
+                                    Recent</small></span><b>₹—</b></div>
+                        <div class="preview-tx"><span>Meals & coffee <small>•
+                                    Recent</small></span><b>₹—</b></div>
+                    </div>
+                </div>
             </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">🏆</div>
-                <h3>Premium Features</h3>
-                <p>
-                    Unlock the expense leaderboard and
-                    downloadable CSV reports with premium membership.
-                </p>
+        </section>
+        <section id="features" class="section">
+            <div class="section-head">
+                <div class="eyebrow">Built for clarity</div>
+                <h2>Your money, easier to understand.</h2>
+                <p>A focused toolkit for everyday expense tracking, with the useful details close at
+                    hand.</p>
             </div>
+            <div class="feature-grid">
+                <article class="feature panel">
+                    <div class="feature-icon">↗</div>
+                    <h3>Capture expenses</h3>
+                    <p>Record an amount and a note in seconds. Keep your day-to-day spending in one
+                        place.</p>
+                </article>
+                <article class="feature panel">
+                    <div class="feature-icon">⌁</div>
+                    <h3>See your activity</h3>
+                    <p>Review recent transactions and explore daily, weekly, or monthly reports.</p>
+                </article>
+                <article class="feature panel">
+                    <div class="feature-icon">▤</div>
+                    <h3>Export when you need</h3>
+                    <p>Premium members can generate and revisit downloadable expense reports.</p>
+                </article>
+                <article class="feature panel wide">
+                    <div class="feature-icon">◎</div>
+                    <h3>Designed around your routine</h3>
+                    <p>Paginated transactions, quick expense entry, a personal leaderboard, and a
+                        theme that works in light or dark environments.</p>
+                </article>
+                <article class="feature panel">
+                    <div class="feature-icon">◈</div>
+                    <h3>Private by account</h3>
+                    <p>Your expense history is linked to your account and available after secure
+                        sign in.</p>
+                </article>
+            </div>
+        </section>
+        <section id="premium" class="section">
+            <div class="premium panel">
+                <div>
+                    <div class="eyebrow">ExpenseFlow Premium</div>
+                    <h2>A little more room to understand.</h2>
+                    <p>Unlock leaderboard access and downloadable CSV reports with the existing
+                        Premium membership.</p>
+                </div>
+                <div>
+                    <div class="price">₹499 <small>one-time membership</small></div><a
+                        class="btn btn-primary" style="margin-top: 13px;"
+                        href="/Signup/signup.html">Explore ExpenseFlow</a>
+                </div>
+            </div>
+        </section>
+        <section id="about" class="section">
+            <div class="cta panel">
+                <div class="eyebrow">Start with a clearer view</div>
+                <h2>Make room for better money habits.</h2>
+                <p>Create an account to begin tracking your expenses.</p><a class="btn btn-primary"
+                    href="/Signup/signup.html">Get started with ExpenseFlow ↗</a>
+            </div>
+        </section>
+        <footer class="footer"><a class="brand" href="/"><span
+                    class="brand-mark">E</span>ExpenseFlow</a><span>Simple expense tracking, with
+                clarity at every step.</span>
+            <div><a href="/Login/login.html">Log in</a><a href="/Signup/signup.html">Create
+                    account</a></div>
+        </footer>
+    </main>
+    <script>
+        const mobileNav = document.getElementById("landingMenu"),
+            mobileButton = document.getElementById("mobileMenuButton");
+        mobileButton.addEventListener("click", () => {
+            const open = mobileButton.closest("nav").classList.toggle("menu-open");
+            mobileButton.setAttribute("aria-expanded", open)
+        });
+        const revealItems = document.querySelectorAll(".section-head,.feature,.premium,.cta");
+        if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)")
+            .matches) {
+            const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    observer.unobserve(entry.target)
+                }
+            }), {
+                threshold: .12
+            });
+            revealItems.forEach(el => {
+                el.classList.add("reveal-on-scroll");
+                observer.observe(el)
+            })
+        } else revealItems.forEach(el => el.classList.add("is-visible"));
 
-        </div>
-
-    </section>
-
-    <section class="bottom-cta">
-
-        <h2>Ready to Take Control?</h2>
-
-        <p>
-            Start tracking your expenses and make better
-            financial decisions.
-        </p>
-
-        <a href="/Signup/signup.html" class="primary-btn">
-            Create Your Account →
-        </a>
-
-    </section>
-
-    <footer>
-        © 2026 ExpenseFlow. All rights reserved.
-    </footer>
-
+    </script>
 </body>
+
 </html>

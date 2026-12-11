@@ -1,61 +1,204 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Daily Expense</title>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Overview — ExpenseFlow</title>
+    <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="expense.css">
-  </head>
-  <body>
-    <button id="logoutBtn" class="logout-btn" onclick="logout()">Logout</button>
-    <h2 id="premiumMessage" style="display: none">
-      You are a premium user now
-    </h2>
-    <div id="leaderboardSection" style="display: none">
-      <h2>Expense Leaderboard 🏆</h2>
+    <script src="../app.js" defer></script>
+</head>
 
-      <button id="showLeaderboardBtn">Show Leaderboard</button>
-
-      <ul id="leaderboardList"></ul>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar"><a class="brand" href="../index.html"><span
+                    class="brand-mark">E</span>ExpenseFlow</a>
+            <div class="nav-label">Workspace</div>
+            <nav class="side-nav"><a class="side-link active" href="expense.html"><span
+                        class="nav-icon">◫</span>Overview</a><a class="side-link"
+                    href="#transactions"><span class="nav-icon">⇄</span>Transactions</a><a
+                    class="side-link" href="../Report/report.html"><span
+                        class="nav-icon">▤</span>Reports</a><button class="side-link side-button"
+                    id="leaderboardNav"><span class="nav-icon">♙</span>Leaderboard</button><button
+                    class="side-link side-button" id="premiumNav"><span
+                        class="nav-icon">✳</span>Premium membership</button></nav>
+            <div class="sidebar-bottom"><button class="side-link side-button" id="logoutBtn"><span
+                        class="nav-icon">↪</span>Log out</button>
+                <div class="user-mini"><span class="avatar" id="userAvatar">E</span>
+                    <div><strong id="userName">ExpenseFlow user</strong><small
+                            id="userStatus">Personal account</small></div>
+                </div>
+            </div>
+        </aside>
+        <main class="workspace">
+            <header class="topbar">
+                <div class="topbar-left"><button class="icon-btn mobile-menu" id="menuToggle"
+                        aria-label="Open navigation">☰</button><span class="date-label"
+                        id="todayDate"></span></div>
+                <div class="topbar-actions"><button class="icon-btn" data-theme-toggle
+                        aria-label="Toggle color theme"></button><span class="avatar"
+                        id="topAvatar">E</span></div>
+            </header>
+            <section class="page-heading">
+                <div>
+                    <div class="eyebrow">Your workspace</div>
+                    <h1 id="greeting">Your overview</h1>
+                </div>
+                <div class="heading-actions"><button class="btn btn-primary" id="openExpense">＋ Add
+                        expense</button></div>
+            </section>
+            <section class="stats-grid" aria-label="Expense summary">
+                <article class="panel stat-card">
+                    <div class="stat-title">Total recorded spend <span class="stat-glyph">↗</span>
+                    </div><strong id="totalSpend">—</strong>
+                    <div class="stat-foot">Across all your transactions</div>
+                </article>
+                <article class="panel stat-card">
+                    <div class="stat-title">Transactions <span class="stat-glyph">⇄</span></div>
+                    <strong id="transactionCount">—</strong>
+                    <div class="stat-foot">All recorded expenses</div>
+                </article>
+                <article class="panel stat-card">
+                    <div class="stat-title">Monthly spend <span class="stat-glyph">◷</span></div>
+                    <strong id="monthSpend">—</strong>
+                    <div class="stat-foot" id="monthLabel">This calendar month</div>
+                </article>
+                <article class="panel stat-card">
+                    <div class="stat-title">Average transaction <span class="stat-glyph">≈</span>
+                    </div><strong id="averageSpend">—</strong>
+                    <div class="stat-foot">Across all transactions</div>
+                </article>
+            </section>
+            <section class="dashboard-grid">
+                <article class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Spending activity</h2>
+                            <p>Monthly totals based on your expense history</p>
+                        </div><span class="eyebrow">6 MONTHS</span>
+                    </div>
+                    <div class="chart-wrap" id="spendChart"></div>
+                </article>
+                <article class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>At a glance</h2>
+                            <p>Your account activity</p>
+                        </div>
+                    </div>
+                    <div class="glance-body">
+                        <div class="glance-row"><span>Current month</span><strong
+                                id="glanceMonth">—</strong></div>
+                        <div class="glance-row"><span>Largest transaction</span><strong
+                                id="largestExpense">—</strong></div>
+                        <div class="glance-row"><span>Latest recorded</span><strong
+                                id="latestExpense">—</strong></div>
+                    </div>
+                    <div class="glance-note">All figures use your full expense history.</div>
+                </article>
+            </section>
+            <section class="panel transactions" id="transactions">
+                <div class="panel-head">
+                    <div>
+                        <h2>Recent transactions</h2>
+                        <p id="transactionSub">Your latest recorded expenses</p>
+                    </div>
+                    <div class="table-tools">
+                        <label for="itemsPerPage">Rows</label>
+                        <div class="select-wrap">
+                            <select id="itemsPerPage">
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenseList">
+                            <tr>
+                                <td colspan="5" class="table-empty">Loading transactions…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="pagination"></div>
+            </section>
+            <section id="premiumBanner" class="panel premium-banner">
+                <div>
+                    <div class="eyebrow">ExpenseFlow Premium</div>
+                    <h3>More insight from your expense history</h3>
+                    <p>Unlock the leaderboard and downloadable CSV reports with Premium.</p>
+                </div><button class="btn btn-primary" id="buyPremiumBtn">Explore Premium ·
+                    ₹499</button>
+            </section>
+            <section id="leaderboardSection" class="panel leaderboard-panel" hidden>
+                <div class="panel-head">
+                    <div>
+                        <h2>Expense leaderboard</h2>
+                        <p>Ranked by recorded total spend</p>
+                    </div><button class="icon-btn" id="closeLeaderboard"
+                        aria-label="Close leaderboard">×</button>
+                </div>
+                <div id="leaderboardPodium" class="leaderboard-podium"></div>
+                <ol id="leaderboardList" class="leaderboard-list"></ol>
+            </section>
+        </main>
     </div>
-    <h1>Daily Expense Tracker</h1>
-
-    <form id="expenseForm">
-      <label for="expenseamount">Amount Spent:</label>
-      <input type="number" id="expenseamount" name="expenseamount" required />
-      <br /><br />
-
-      <label for="description">Description:</label>
-      <input type="text" id="description" name="description" required />
-      <br /><br />
-
-      <button type="submit">Add Expense</button>
-    </form>
-
-    <button id="buyPremiumBtn">Buy Premium Membership - ₹499</button>
-
-    <h2>My Expenses</h2>
-   <ul id="expenseList"></ul>
-
-<div>
-  <label for="itemsPerPage">Rows per page:</label>
-
-  <select id="itemsPerPage">
-    <option value="10">10</option>
-    <option value="25">25</option>
-    <option value="50">50</option>
-    <option value="100">100</option>
-  </select>
-</div>
-
-<div id="pagination"></div>
-
-    <br /><br />
-
-    <button id="reportBtn">📊 View Expense Reports</button>
-
+    <div class="modal-backdrop" id="expenseModal" aria-hidden="true">
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+            <div class="modal-head">
+                <div>
+                    <div class="eyebrow">New transaction</div>
+                    <h2 id="expenseModalTitle">Add an expense</h2>
+                </div><button class="modal-close" data-close-modal aria-label="Close">×</button>
+            </div>
+            <form class="form-grid" id="expenseForm">
+                <div class="field"><label for="expenseamount">Amount (₹)</label><input type="number"
+                        id="expenseamount" name="expenseamount" min="1" step="1" inputmode="numeric"
+                        placeholder="0" required></div>
+                <div class="field"><label for="description">Description</label><input type="text"
+                        id="description" name="description" maxlength="255"
+                        placeholder="What was it for?" required></div>
+                <div class="form-error" id="expenseError" role="alert"></div><button
+                    class="btn btn-primary" id="expenseSubmit" type="submit">Save expense</button>
+            </form>
+        </section>
+    </div>
+    <div class="modal-backdrop" id="premiumModal" aria-hidden="true">
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="premiumTitle">
+            <div class="modal-head">
+                <div>
+                    <div class="eyebrow">ExpenseFlow Premium</div>
+                    <h2 id="premiumTitle">A clearer view, with more detail.</h2>
+                </div><button class="modal-close" data-close-modal aria-label="Close">×</button>
+            </div>
+            <p class="premium-copy">Unlock your expense leaderboard and generate downloadable CSV
+                reports for <strong>₹499</strong>.</p>
+            <ul class="premium-benefits">
+                <li>Access the expense leaderboard</li>
+                <li>Generate and revisit CSV reports</li>
+            </ul><button class="btn btn-primary full-width" id="confirmPremium">Continue to secure
+                checkout · ₹499</button>
+            <p class="checkout-note">Checkout opens in Cashfree sandbox.</p>
+        </section>
+    </div>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
     <script src="expense.js"></script>
-  </body>
+</body>
+
 </html>

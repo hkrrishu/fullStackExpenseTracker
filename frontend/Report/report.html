@@ -1,62 +1,157 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Expense Reports</title>
-    <link rel="stylesheet" href="report.css" />
-  </head>
-  <body>
-    <div class="container">
-      <h1>Expense Reports</h1>
 
-      <div class="filters">
-        <button class="filter-btn active" data-period="daily">Daily</button>
-        <button class="filter-btn" data-period="weekly">Weekly</button>
-        <button class="filter-btn" data-period="monthly">Monthly</button>
-      </div>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Reports — ExpenseFlow</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="report.css">
+    <script src="../app.js" defer></script>
+</head>
 
-      <div class="summary">
-        <div class="summary-box">
-          <h3>Total Income</h3>
-          <p id="totalIncome">₹0</p>
-        </div>
-
-        <div class="summary-box">
-          <h3>Total Expense</h3>
-          <p id="totalExpense">₹0</p>
-        </div>
-
-        <div class="summary-box">
-          <h3>Savings</h3>
-          <p id="savings">₹0</p>
-        </div>
-      </div>
-
-      <h2>Expense Details</h2>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Description</th>
-            <th>Category</th>
-            <th>Income</th>
-            <th>Expense</th>
-          </tr>
-        </thead>
-
-        <tbody id="reportTable"></tbody>
-      </table>
-      <div id="reportPagination"></div>
-
-      <button id="downloadBtn">⬇ Download Report</button>
-      <h2>Previous Reports</h2>
-
-      <div id="reportHistory">Loading report history...</div>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar"><a class="brand" href="../index.html"><span
+                    class="brand-mark">E</span>ExpenseFlow</a>
+            <div class="nav-label">Workspace</div>
+            <nav class="side-nav"><a class="side-link" href="../Expense/expense.html"><span
+                        class="nav-icon">◫</span>Overview</a><a class="side-link"
+                    href="../Expense/expense.html#transactions"><span
+                        class="nav-icon">⇄</span>Transactions</a><a class="side-link active"
+                    href="report.html"><span class="nav-icon">▤</span>Reports</a><button
+                    class="side-link side-button" id="leaderboardNav"><span
+                        class="nav-icon">♙</span>Leaderboard</button><a class="side-link"
+                    href="../Expense/expense.html#premiumBanner"><span
+                        class="nav-icon">✳</span>Premium membership</a></nav>
+            <div class="sidebar-bottom"><button class="side-link side-button" id="logoutBtn"><span
+                        class="nav-icon">↪</span>Log out</button>
+                <div class="user-mini"><span class="avatar" id="userAvatar">E</span>
+                    <div><strong id="userName">ExpenseFlow user</strong><small
+                            id="userStatus">Personal account</small></div>
+                </div>
+            </div>
+        </aside>
+        <main class="workspace">
+            <header class="topbar">
+                <div class="topbar-left"><button class="icon-btn mobile-menu" id="menuToggle"
+                        aria-label="Open navigation">☰</button><span class="date-label"
+                        id="todayDate"></span></div>
+                <div class="topbar-actions"><button class="icon-btn" data-theme-toggle
+                        aria-label="Toggle color theme"></button><span class="avatar"
+                        id="topAvatar">E</span></div>
+            </header>
+            <section class="page-heading">
+                <div>
+                    <div class="eyebrow">Financial analytics</div>
+                    <h1>Expense reports</h1>
+                </div>
+                <div class="heading-actions"><button id="downloadBtn"
+                        class="btn btn-primary">Download CSV report</button></div>
+            </section>
+            <section class="report-premium panel" id="premiumNotice">
+                <div>
+                    <div class="eyebrow">Premium feature</div>
+                    <h2>Downloadable reports</h2>
+                    <p>CSV report downloads and saved report history are available to Premium
+                        members.</p>
+                </div><a class="btn btn-primary"
+                    href="../Expense/expense.html#premiumBanner">Explore Premium · ₹499</a>
+            </section>
+            <section class="period-row">
+                <div>
+                    <h2>Spending summary</h2>
+                    <p>Based on the expenses recorded in your selected period.</p>
+                </div>
+                <div class="filters" role="group" aria-label="Select report period"><button
+                        class="filter-btn active" data-period="daily">Daily</button><button
+                        class="filter-btn" data-period="weekly">Weekly</button><button
+                        class="filter-btn" data-period="monthly">Monthly</button></div>
+            </section>
+            <section class="summary">
+                <article class="panel summary-box">
+                    <div class="summary-label">Total income</div>
+                    <p id="totalIncome">₹0</p><small>Income entries are not tracked</small>
+                </article>
+                <article class="panel summary-box">
+                    <div class="summary-label">Total expenses</div>
+                    <p id="totalExpense">₹0</p><small id="periodCaption">Today</small>
+                </article>
+                <article class="panel summary-box">
+                    <div class="summary-label">Savings balance</div>
+                    <p id="savings">₹0</p><small>Income less expenses in period</small>
+                </article>
+            </section>
+            <section class="panel report-chart-panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Expense activity</h2>
+                        <p>Daily totals for the selected period</p>
+                    </div><span class="eyebrow" id="chartPeriod">TODAY</span>
+                </div>
+                <div id="reportChart" class="report-chart"></div>
+            </section>
+            <section class="panel report-table-panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Expense details</h2>
+                        <p id="reportCount">Your recorded transactions</p>
+                    </div>
+                    <div id="reportPagination" class="pagination"></div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Income</th>
+                                <th>Expense</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTable"></tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="panel report-history-panel" id="reportHistoryPanel">
+                <div class="panel-head history-panel-head">
+                    <button
+                        class="history-toggle"
+                        id="historyToggle"
+                        type="button"
+                        aria-expanded="false"
+                        aria-controls="historyCollapse"
+                    >
+                        <span>
+                            <span class="history-heading">
+                                <span class="history-title">Previous reports</span>
+                                <span id="reportHistoryCount" class="history-count">(0)</span>
+                            </span>
+                            <span class="history-description">
+                                Reports you have generated and saved.
+                            </span>
+                        </span>
+                        <span class="history-chevron" aria-hidden="true"></span>
+                    </button>
+                    <span class="premium-badge" id="premiumBadge">PREMIUM</span>
+                </div>
+                <div
+                    class="history-collapse"
+                    id="historyCollapse"
+                    aria-hidden="true"
+                    inert
+                >
+                    <div id="reportHistory" class="report-history">
+                        Loading report history…
+                    </div>
+                </div>
+            </section>
+        </main>
     </div>
-
+    <div class="toast-region" aria-live="polite"></div>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
     <script src="report.js"></script>
-  </body>
+</body>
+
 </html>

@@ -1,42 +1,73 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Login</title>
-    <link rel="stylesheet" href="login.css">
-  </head>
-  <body>
-    <form onsubmit="login(event)">
-      <label for="email">Enter your email:</label>
-      <input type="email" name="email" required />
 
-      <label for="password">Enter password:</label>
-      <input type="password" name="password" required />
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Log in — ExpenseFlow</title>
+    <link rel="stylesheet" href="../styles.css">
+    <link rel="stylesheet" href="auth.css">
+    <script src="../app.js" defer></script>
+</head>
 
-      <button>Login</button>
-    </form>
-
-    <button type="button" onclick="showForgotPassword()">
-      Forgot Password?
-    </button>
-
-    <form
-      id="forgotPasswordForm"
-      onsubmit="forgotPassword(event)"
-      style="display: none"
-    >
-      <input
-        type="email"
-        id="forgotEmail"
-        placeholder="Enter your registered email"
-        required
-      />
-      <button type="submit">Send Email</button>
-    </form>
-
-    <a href="../Signup/signup.html">New User - Signup Now</a>
-
+<body>
+    <main class="auth-shell">
+        <aside class="auth-art"><a class="brand" href="/"><span
+                    class="brand-mark">E</span>ExpenseFlow</a>
+            <div class="art-content">
+                <div class="eyebrow">A clearer view of your finances</div>
+                <h1>Small details.<br><span>Better decisions.</span></h1>
+                <p>Bring your everyday spending into focus and feel more confident about what comes
+                    next.</p>
+                <div class="orbit" aria-hidden="true">
+                    <div class="orbit-ring ring-one"></div>
+                    <div class="orbit-ring ring-two"></div>
+                    <div class="orbit-core">E</div><i class="orbit-dot dot-one">₹</i><i
+                        class="orbit-dot dot-two">↗</i><i class="orbit-dot dot-three">•</i>
+                </div>
+            </div>
+            <div class="art-foot">ExpenseFlow · Personal expense tracking</div>
+        </aside>
+        <section class="auth-main">
+            <div class="auth-top"><button class="icon-btn" data-theme-toggle
+                    aria-label="Toggle color theme"></button></div>
+            <div class="auth-card">
+                <div class="eyebrow">Welcome back</div>
+                <h2>Log in to ExpenseFlow</h2>
+                <p class="auth-sub">Your spending overview is waiting.</p>
+                <form id="loginForm">
+                    <div class="field"><label for="email">Email address</label><input type="email"
+                            id="email" name="email" autocomplete="email"
+                            placeholder="you@example.com" required></div>
+                    <div class="field">
+                        <div class="label-row"><label for="password">Password</label><button
+                                class="text-btn" type="button"
+                                data-toggle-password="password">Show</button></div><input
+                            type="password" id="password" name="password"
+                            autocomplete="current-password" placeholder="Enter your password"
+                            required>
+                    </div>
+                    <div class="auth-error" id="loginError" role="alert"></div><button
+                        class="btn btn-primary submit-btn" type="submit" id="loginSubmit">Log in
+                        <span aria-hidden="true">→</span></button>
+                </form><button id="forgotToggle" class="forgot-link" type="button">Forgot your
+                    password?</button>
+                <form id="forgotPasswordForm" class="forgot-form" hidden>
+                    <div class="field"><label for="forgotEmail">Email address</label><input
+                            type="email" id="forgotEmail" autocomplete="email"
+                            placeholder="you@example.com" required></div>
+                    <div id="forgotMessage" class="auth-error" role="status"></div><button
+                        type="submit" class="btn">Send reset link</button>
+                </form>
+                <div class="auth-bottom">New to ExpenseFlow? <a href="../Signup/signup.html">Create
+                        an account</a></div>
+            </div>
+            <div class="auth-legal">Secure account access <span>•</span> <a href="/">Back to
+                    home</a></div>
+        </section>
+    </main>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
-    <script src="./login.js"></script>
-  </body>
+    <script src="login.js"></script>
+</body>
+
 </html>
