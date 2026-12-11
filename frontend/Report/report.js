@@ -62,12 +62,14 @@ function filtered() {
     });
 }
 
-function showReport() {
+function showReport(updateSummary = true) {
     const rows = filtered().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    const total = rows.reduce((sum, e) => sum + Number(e.expenseamount || 0), 0);
-    document.getElementById('totalIncome').textContent = cash(0);
-    document.getElementById('totalExpense').textContent = cash(total);
-    document.getElementById('savings').textContent = cash(-total);
+    if (updateSummary) {
+        const total = rows.reduce((sum, e) => sum + Number(e.expenseamount || 0), 0);
+        updateReportCounter('totalIncome', 0);
+        updateReportCounter('totalExpense', total);
+        updateReportCounter('savings', -total);
+    }
     const captions = {
         daily: 'Today',
         weekly: 'Last 7 days',
@@ -94,8 +96,9 @@ function showReport() {
         tr.append(td);
         table.append(tr);
     }
-    slice.forEach(e => {
+    slice.forEach((e, index) => {
         const tr = document.createElement('tr');
+        tr.style.setProperty('--row-index', index);
         [new Date(e.createdAt).toLocaleDateString('en-IN'), e.description, e.category ||
             'Uncategorized', '—', cash(e.expenseamount)
         ].forEach((value, index) => {
@@ -119,7 +122,7 @@ function showReport() {
     prev.disabled = currentPage <= 1;
     prev.onclick = () => {
         currentPage--;
-        showReport();
+        showReport(false);
     };
     const label = document.createElement('span');
     label.textContent = `${currentPage} / ${pages}`;
@@ -130,10 +133,21 @@ function showReport() {
     next.disabled = currentPage >= pages;
     next.onclick = () => {
         currentPage++;
-        showReport();
+        showReport(false);
     };
     pagination.append(prev, label, next);
-    renderChart(rows);
+    if (updateSummary) {
+        renderChart(rows);
+    }
+}
+
+function updateReportCounter(id, value) {
+    const element = document.getElementById(id);
+    if (window.expenseFlowMotion) {
+        window.expenseFlowMotion.animateCounter(element, value, cash, 750);
+    } else {
+        element.textContent = cash(value);
+    }
 }
 
 function renderChart(rows) {
@@ -257,7 +271,7 @@ downloadBtn.addEventListener('click', async () => {
 
     reportGenerationInProgress = true;
     downloadBtn.disabled = true;
-    downloadBtn.textContent = 'Generating report…';
+    downloadBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Generating report…';
 
     try {
         const response = await axios.get('/expense/download-report', headers);
@@ -306,6 +320,7 @@ async function loadHistory() {
         reports.forEach(report => {
             const row = document.createElement('div');
             row.className = 'history-row';
+            row.style.setProperty('--row-index', box.children.length);
             const detail = document.createElement('div');
             const file = document.createElement('strong');
             const button = document.createElement('button');
@@ -379,6 +394,5 @@ document.addEventListener('click', e => {
 document.getElementById('leaderboardNav').addEventListener('click', () => {
     window.location.href = '../Expense/expense.html#leaderboard';
 });
-document.addEventListener('themechange', () => renderChart(filtered()));
 loadExpenses();
 loadHistory();

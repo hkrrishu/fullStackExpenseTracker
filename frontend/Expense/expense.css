@@ -93,6 +93,23 @@
     font-size: 10px
 }
 
+.delete-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.delete-confirm-button {
+    border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+    color: var(--danger);
+}
+
+.delete-confirm-button:hover {
+    border-color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 10%, var(--card));
+}
+
 .modal .field input {
     height: 44px
 }
@@ -126,6 +143,14 @@
 
     .premium-banner {
         margin-bottom: 4px
+    }
+
+    .delete-confirm-actions {
+        flex-direction: column-reverse;
+    }
+
+    .delete-confirm-actions .btn {
+        width: 100%;
     }
 }
 

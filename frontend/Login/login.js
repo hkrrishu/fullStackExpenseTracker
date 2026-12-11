@@ -17,6 +17,7 @@ loginForm.addEventListener('submit', async e => {
     } catch (err) {
         error.textContent = err.response?.data?.message ||
             'Unable to sign in. Check your connection and try again.';
+        window.expenseFlowMotion?.shake(loginForm);
     } finally {
         button.disabled = false;
         button.textContent = 'Log in →';
@@ -46,6 +47,7 @@ document.getElementById('forgotPasswordForm').addEventListener('submit', async e
         message.className = 'auth-error';
         message.textContent = err.response?.data?.message ||
             'Unable to send reset link.';
+        window.expenseFlowMotion?.shake(document.getElementById('forgotPasswordForm'));
     } finally {
         button.disabled = false;
         button.textContent = 'Send reset link';

@@ -7,7 +7,9 @@
     <title>Overview — ExpenseFlow</title>
     <link rel="stylesheet" href="../styles.css">
     <link rel="stylesheet" href="expense.css">
+    <link rel="stylesheet" href="../animations.css">
     <script src="../app.js" defer></script>
+    <script src="../animations.js" defer></script>
 </head>
 
 <body>
@@ -194,6 +196,24 @@
             </ul><button class="btn btn-primary full-width" id="confirmPremium">Continue to secure
                 checkout · ₹499</button>
             <p class="checkout-note">Checkout opens in Cashfree sandbox.</p>
+        </section>
+    </div>
+    <div class="modal-backdrop" id="deleteConfirmModal" aria-hidden="true">
+        <section class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteConfirmTitle">
+            <div class="modal-head">
+                <div>
+                    <div class="eyebrow">Confirm action</div>
+                    <h2 id="deleteConfirmTitle">Delete this expense?</h2>
+                </div>
+                <button class="modal-close" data-close-modal aria-label="Close">×</button>
+            </div>
+            <p class="premium-copy" id="deleteConfirmDescription"></p>
+            <div class="delete-confirm-actions">
+                <button class="btn" id="cancelDelete" type="button">Keep expense</button>
+                <button class="btn delete-confirm-button" id="confirmDelete" type="button">
+                    Delete expense
+                </button>
+            </div>
         </section>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>

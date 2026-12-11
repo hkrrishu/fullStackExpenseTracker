@@ -22,7 +22,8 @@ let currentPage = 1,
     totalExpenses = 0,
     itemsPerPage = Number(localStorage.getItem('itemsPerPage')) || 10,
     fullExpenses = [],
-    premium = false;
+    premium = false,
+    newlyAddedExpenseId = null;
 const allowedSizes = [5, 10, 25, 50, 100];
 if (!allowedSizes.includes(itemsPerPage)) {
     itemsPerPage = 10;
@@ -83,17 +84,18 @@ function renderSummary(expenses) {
     monthStart.setHours(0, 0, 0, 0);
     const monthItems = expenses.filter(e => new Date(e.createdAt) >= monthStart);
     const monthTotal = monthItems.reduce((sum, e) => sum + Number(e.expenseamount || 0), 0);
-    document.getElementById('totalSpend').textContent = currency(total);
-    document.getElementById('transactionCount').textContent = expenses.length.toLocaleString(
-        'en-IN');
-    document.getElementById('monthSpend').textContent = currency(monthTotal);
-    document.getElementById('averageSpend').textContent = currency(expenses.length ? total /
-        expenses.length : 0);
-    document.getElementById('glanceMonth').textContent = currency(monthTotal);
+    updateCounter('totalSpend', total, currency);
+    updateCounter('transactionCount', expenses.length, value =>
+        Math.round(value).toLocaleString('en-IN'));
+    updateCounter('monthSpend', monthTotal, currency);
+    updateCounter('averageSpend', expenses.length ? total / expenses.length : 0, currency);
+    updateCounter('glanceMonth', monthTotal, currency);
     const largest = expenses.reduce((best, e) => !best || Number(e.expenseamount) > Number(best
         .expenseamount) ? e : best, null);
-    document.getElementById('largestExpense').textContent = largest ? currency(largest
-        .expenseamount) : '—';
+    updateCounter('largestExpense', largest ? Number(largest.expenseamount) : 0, currency);
+    if (!largest) {
+        document.getElementById('largestExpense').textContent = '—';
+    }
     const latest = expenses.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))[
     0];
     document.getElementById('latestExpense').textContent = latest ? dateFmt(latest.createdAt) : '—';
@@ -102,6 +104,19 @@ function renderSummary(expenses) {
         year: 'numeric'
     });
     renderChart(expenses);
+}
+
+function updateCounter(id, value, formatter) {
+    const element = document.getElementById(id);
+    updateElementCounter(element, value, formatter);
+}
+
+function updateElementCounter(element, value, formatter = currency) {
+    if (window.expenseFlowMotion) {
+        window.expenseFlowMotion.animateCounter(element, value, formatter);
+    } else {
+        element.textContent = formatter(value);
+    }
 }
 
 function renderChart(expenses) {
@@ -174,7 +189,8 @@ function renderChart(expenses) {
 }
 async function getExpenses(page = 1) {
     expenseList.innerHTML =
-        '<tr><td colspan="5" class="table-empty">Loading transactions…</td></tr>';
+        '<tr class="loading-row"><td colspan="5">Loading transactions…</td></tr>';
+    pagination.classList.add('pagination-loading');
     try {
         const isFivePerPage = itemsPerPage === 5;
         const apiLimit = isFivePerPage ? 10 : itemsPerPage;
@@ -197,10 +213,12 @@ async function getExpenses(page = 1) {
         }
 
         renderTransactions(expenses);
+        pagination.classList.remove('pagination-loading');
     } catch (err) {
         expenseList.innerHTML =
             '<tr><td colspan="5" class="table-empty">Unable to load transactions. Please refresh to try again.</td></tr>';
         showToast(err.response?.data?.message || 'Unable to load expenses.', 'error');
+        pagination.classList.remove('pagination-loading');
     }
 }
 
@@ -215,8 +233,15 @@ function renderTransactions(expenses) {
         row.append(cell);
         expenseList.append(row);
     }
-    expenses.forEach(expense => {
+    const renderedRows = [];
+    expenses.forEach((expense, index) => {
         const row = document.createElement('tr');
+        row.className = 'transaction-row';
+        row.style.setProperty('--row-index', index);
+        if (String(expense.id) === String(newlyAddedExpenseId)) {
+            row.classList.add('transaction-new');
+            newlyAddedExpenseId = null;
+        }
         const desc = document.createElement('td');
         desc.textContent = expense.description;
         desc.className = 'description-cell';
@@ -236,11 +261,13 @@ function renderTransactions(expenses) {
         del.textContent = 'Delete';
         del.setAttribute('aria-label',
             `Delete ${expense.description}, ${currency(expense.expenseamount)}`);
-        del.addEventListener('click', () => deleteExpense(expense));
+        del.addEventListener('click', () => deleteExpense(expense, row));
         actions.append(del);
         row.append(desc, cat, date, amount, actions);
         expenseList.append(row);
+        renderedRows.push(row);
     });
+    window.expenseFlowMotion?.enterRows(renderedRows);
     const start = totalExpenses ? (currentPage - 1) * itemsPerPage + 1 : 0,
         end = Math.min(currentPage * itemsPerPage, totalExpenses);
     pagination.replaceChildren();
@@ -262,12 +289,14 @@ function renderTransactions(expenses) {
     document.getElementById('transactionSub').textContent =
         `${totalExpenses} recorded ${totalExpenses===1?'expense':'expenses'}`;
 }
-async function deleteExpense(expense) {
-    if (!window.confirm(
-            `Delete “${expense.description}” (${currency(expense.expenseamount)})? This cannot be undone.`
-            )) return;
+async function deleteExpense(expense, row) {
+    const confirmed = await askDeleteConfirmation(expense);
+    if (!confirmed) {
+        return;
+    }
     try {
         await axios.delete(`/expense/deleteexpense/${expense.id}`, authHeaders);
+        await window.expenseFlowMotion?.exitRow(row);
         showToast('Expense deleted.');
         await Promise.all([getExpenses(Math.min(currentPage, totalPages)), refreshSummary()]);
     } catch (err) {
@@ -290,12 +319,20 @@ sizeSelect.addEventListener('change', () => {
     getExpenses(1);
 });
 const expenseModal = document.getElementById('expenseModal'),
-    premiumModal = document.getElementById('premiumModal');
+    premiumModal = document.getElementById('premiumModal'),
+    deleteConfirmModal = document.getElementById('deleteConfirmModal');
 let lastFocus = null;
+let deleteConfirmationResolver = null;
 
 function openModal(modal) {
     lastFocus = document.activeElement;
     modal.classList.add('open');
+    const modalContent = modal.querySelector('.modal');
+    if (modalContent) {
+        modalContent.classList.remove('motion-entering');
+        void modalContent.offsetWidth;
+        modalContent.classList.add('motion-entering');
+    }
     modal.setAttribute('aria-hidden', 'false');
     setTimeout(() => modal.querySelector('input,button')?.focus(), 50);
 }
@@ -305,17 +342,53 @@ function closeModal(modal) {
     modal.setAttribute('aria-hidden', 'true');
     lastFocus?.focus();
 }
+
+function askDeleteConfirmation(expense) {
+    document.getElementById('deleteConfirmDescription').textContent =
+        `Delete “${expense.description}” (${currency(expense.expenseamount)})? This cannot be undone.`;
+
+    openModal(deleteConfirmModal);
+
+    return new Promise(resolve => {
+        const finish = confirmed => {
+            deleteConfirmationResolver = null;
+            document.getElementById('cancelDelete').onclick = null;
+            document.getElementById('confirmDelete').onclick = null;
+            closeModal(deleteConfirmModal);
+            resolve(confirmed);
+        };
+
+        deleteConfirmationResolver = finish;
+        document.getElementById('cancelDelete').onclick = () => finish(false);
+        document.getElementById('confirmDelete').onclick = () => finish(true);
+    });
+}
+
 document.getElementById('openExpense').addEventListener('click', () => openModal(expenseModal));
-document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () =>
-    closeModal(btn.closest('.modal-backdrop'))));
+document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => {
+    const modal = btn.closest('.modal-backdrop');
+    if (modal === deleteConfirmModal && deleteConfirmationResolver) {
+        deleteConfirmationResolver(false);
+    } else {
+        closeModal(modal);
+    }
+}));
 document.querySelectorAll('.modal-backdrop').forEach(modal => modal.addEventListener('click', e => {
     if (e.target === modal) {
-        closeModal(modal);
+        if (modal === deleteConfirmModal && deleteConfirmationResolver) {
+            deleteConfirmationResolver(false);
+        } else {
+            closeModal(modal);
+        }
     }
 }));
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-        document.querySelectorAll('.modal-backdrop.open').forEach(closeModal);
+        if (deleteConfirmationResolver) {
+            deleteConfirmationResolver(false);
+        } else {
+            document.querySelectorAll('.modal-backdrop.open').forEach(closeModal);
+        }
     }
     if (e.key === 'Tab') {
         const modal = document.querySelector('.modal-backdrop.open');
@@ -346,10 +419,11 @@ document.getElementById('expenseForm').addEventListener('submit', async e => {
     button.disabled = true;
     button.innerHTML = '<span class="spinner"></span> Saving…';
     try {
-        await axios.post('/expense/addexpense', {
+        const response = await axios.post('/expense/addexpense', {
             expenseamount: String(amount),
             description
         }, authHeaders);
+        newlyAddedExpenseId = response.data.expense?.id ?? null;
         e.target.reset();
         closeModal(expenseModal);
         showToast('Expense added successfully.');
@@ -435,6 +509,7 @@ document.getElementById('leaderboardNav').addEventListener('click', async () => 
         response.data.slice(0, 3).forEach((user, i) => {
             const card = document.createElement('article');
             card.className = `podium-card podium-${i+1}`;
+            card.style.setProperty('--podium-index', i);
             if (Number(user.id) === Number(claims.userId)) {
                 card.classList.add('current-user');
             }
@@ -444,7 +519,7 @@ document.getElementById('leaderboardNav').addEventListener('click', async () => 
             const name = document.createElement('strong');
             name.textContent = user.name || 'ExpenseFlow member';
             const value = document.createElement('small');
-            value.textContent = currency(user.total_cost);
+            updateElementCounter(value, user.total_cost);
             card.append(rank, name, value);
             podium.append(card);
         });
@@ -465,10 +540,11 @@ document.getElementById('leaderboardNav').addEventListener('click', async () => 
             name.textContent = user.name || 'ExpenseFlow member';
             const value = document.createElement('span');
             value.className = 'leaderboard-value';
-            value.textContent = currency(user.total_cost);
+            updateElementCounter(value, user.total_cost);
             li.append(rank, avatar, name, value);
             list.append(li);
         });
+        window.expenseFlowMotion?.enterRows([...list.querySelectorAll('li')]);
     } catch (err) {
         list.textContent = 'Leaderboard is unavailable right now.';
         showToast(err.response?.data?.message || 'Unable to fetch leaderboard.',
@@ -494,7 +570,6 @@ document.addEventListener('click', e => {
         sidebar.classList.remove('mobile-open');
     }
 });
-document.addEventListener('themechange', () => renderChart(fullExpenses));
 getExpenses();
 refreshSummary();
 if (location.hash === '#leaderboard' && premium) {

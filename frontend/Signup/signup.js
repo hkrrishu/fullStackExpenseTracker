@@ -19,6 +19,7 @@ signupForm.addEventListener('submit', async e => {
     } catch (err) {
         error.textContent = err.response?.data?.message ||
             'Unable to create account. Please try again.';
+        window.expenseFlowMotion?.shake(signupForm);
     } finally {
         button.disabled = false;
         button.textContent = 'Create account →';
