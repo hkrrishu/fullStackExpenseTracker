@@ -204,12 +204,17 @@ const updatePassword = async (req, res) => {
     const id = req.body.id;
     const newPassword = req.body.password;
 
+    // const request = await ForgotPasswordRequest.findOne({
+    //   where: {
+    //     id: id,
+    //     isactive: true,
+    //   },
+    // });
+
     const request = await ForgotPasswordRequest.findOne({
-      where: {
-        id: id,
-        isactive: true,
-      },
-    });
+  _id: id,
+  isactive: true,
+});
 
     if (!request) {
       return res.status(400).json({
