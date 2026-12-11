@@ -58,12 +58,19 @@ const verifyPayment = async (orderId, userId) => {
   );
 
   // Find the order in our database
-  const order = await Order.findOne({
-    where: {
-      orderid: orderId,
-      userId: userId,
-    },
-  });
+  /*
+const order = await Order.findOne({
+  where: {
+    orderid: orderId,
+    userId: userId
+  }
+});
+*/
+
+const order = await Order.findOne({
+  orderid: orderId,
+  userId: userId
+});
 
   if (!order) {
     throw new Error("Order not found");
@@ -74,7 +81,9 @@ const verifyPayment = async (orderId, userId) => {
     order.status = "SUCCESSFUL";
     await order.save();
 
-    const user = await User.findByPk(userId);
+// const user = await User.findByPk(userId);
+
+const user = await User.findById(userId);
 
     user.ispremiumuser = true;
     await user.save();

@@ -16,12 +16,17 @@ const generateReport = async (req, res) => {
     }
 
     // Step 2: Fetch all expenses of logged-in user
-    const expenses = await Expense.findAll({
-      where: {
-        userId: req.user.id,
-      },
-    });
+    /*
+const expenses = await Expense.findAll({
+  where: {
+    userId: req.user.id
+  }
+});
+*/
 
+const expenses = await Expense.find({
+  userId: req.user.id
+});
     // Step 3: Create CSV content
     let csv = "Date,Description,Category,Amount\n";
 
@@ -82,12 +87,18 @@ const getReportHistory = async (req, res) => {
     }
 
     // Step 2: Fetch this user's reports
-    const reports = await DownloadedFile.findAll({
-      where: {
-        userId: req.user.id,
-      },
-      order: [["createdAt", "DESC"]],
-    });
+    /*
+const reports = await DownloadedFile.findAll({
+  where: {
+    userId: req.user.id
+  },
+  order: [["createdAt", "DESC"]]
+});
+*/
+
+const reports = await DownloadedFile.find({
+  userId: req.user.id
+}).sort({ createdAt: -1 });
 
     // Step 3: Send reports to frontend
     return res.status(200).json({
@@ -116,13 +127,19 @@ const downloadOldReport = async (req, res) => {
     }
 
     // Step 2: Find the report belonging to this user
-    const report = await DownloadedFile.findOne({
-      where: {
-        id: req.params.id,
-        userId: req.user.id,
-      },
-    });
+    /*
+const report = await DownloadedFile.findOne({
+  where: {
+    id: req.params.id,
+    userId: req.user.id
+  }
+});
+*/
 
+const report = await DownloadedFile.findOne({
+  _id: req.params.id,
+  userId: req.user.id
+});
     // Step 3: Check whether report exists
     if (!report) {
       return res.status(404).json({

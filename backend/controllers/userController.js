@@ -9,7 +9,9 @@ const signup = async (req, res) => {
     const email = req.body.email;
     const password = req.body.password;
 
-    const user = await User.findOne({ where: { email: email } });
+    // const user = await User.findOne({ where: { email: email } });
+
+    const user = await User.findOne({ email: email });
 
     if (user) {
       return res.status(403).json({ message: "User already exists" });
@@ -89,10 +91,17 @@ const forgotPassword = async (req, res) => {
 
     const id = uuidv4();
 
-    await ForgotPasswordRequest.create({
-      id: id,
-      userId: user.id,
-    });
+    /*
+await ForgotPasswordRequest.create({
+  id: id,
+  userId: user.id
+});
+*/
+
+await ForgotPasswordRequest.create({
+  _id: id,
+  userId: user.id
+});
 
     const resetLink = `http://localhost:3000/user/password/resetpassword/${id}`;
 
@@ -114,12 +123,19 @@ const resetPasswordPage = async (req, res) => {
   try {
     const id = req.params.id;
 
-    const request = await ForgotPasswordRequest.findOne({
-      where: {
-        id: id,
-        isactive: true,
-      },
-    });
+   /*
+const request = await ForgotPasswordRequest.findOne({
+  where: {
+    id: id,
+    isactive: true
+  }
+});
+*/
+
+const request = await ForgotPasswordRequest.findOne({
+  _id: id,
+  isactive: true
+});
 
     if (!request) {
       return res.send("<h2>❌ Invalid or expired password reset link</h2>");
@@ -195,17 +211,25 @@ const updatePassword = async (req, res) => {
       });
     }
 
-    const user = await User.findByPk(request.userId);
+// const user = await User.findByPk(request.userId);
+
+const user = await User.findById(request.userId);
 
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    await user.update({
-      password: hashedPassword,
-    });
+  /*
+await user.update({
+  password: hashedPassword
+});
+*/
 
-    await request.update({
-      isactive: false,
-    });
+await user.updateOne({
+  password: hashedPassword
+});
+
+    // await request.update({ isactive: false });
+
+await request.updateOne({ isactive: false });
 
     res.status(200).json({
       message: "Password updated successfully",
